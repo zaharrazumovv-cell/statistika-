@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Статистика: решаем по шагам</title>
+<meta name="claude:search" content="Решатель задач по статистике для контрольной. Вводишь числа и видишь решение по шагам: вариационный ряд, проверка гипотез, регрессия.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#18243a;--mut:#56657d;--line:#c5d3e4;--pen:#2740b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131a27;--card:#1c2536;--ink:#e8edf6;--mut:#a5b2c8;--line:#34425c;--pen:#9db0ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131a27;--card:#1c2536;--ink:#e8edf6;--mut:#a5b2c8;--line:#34425c;--pen:#9db0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{font-size:1.5rem;margin:8px 0}h2{font-size:1.1rem;margin:20px 0 6px}
+nav{display:flex;gap:6px;margin:12px 0}nav button{flex:1}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+button{cursor:pointer}button.on,.go{background:var(--pen);color:var(--bg);border-color:var(--pen)}
+label{display:block;margin:8px 0;color:var(--mut)}.go{margin-top:8px}
+.sol{background:var(--card);border-left:4px solid var(--pen);padding:8px 14px;margin-top:12px;overflow-x:auto;white-space:pre-wrap;font-family:Georgia,serif}
+section[hidden]{display:none}p.n{color:var(--mut)}
+</style></head><body><main>
+<h1>Статистика: решаем по шагам</h1>
+<p class="n">Введите числа из своей задачи и перепишите решение. Числа в полях сейчас для примера. Дробные можно писать через запятую, в списках разделяйте их пробелами.</p>
+<details class="sol"><summary><b>Какая у меня задача и что куда вписывать?</b></summary>
+
+<b>Вкладка 1. Ряд</b>
+Как узнать: дан ОДИН признак (значения и частоты). Просят среднее, дисперсию, σ, вариацию, моду, медиану.
+Куда: значения или интервалы в «x», частоты в «n».
+
+<b>Вкладка 2. Гипотезы</b>
+Как узнать: «проверить гипотезу», «можно ли утверждать», «при уровне значимости α».
+• Выборка и норматив (стандарт, по паспорту): среднее = m₀. Норматив вписываем в m₀.
+• Две выборки, сравнить средние: два средних.
+• Сравнить разброс, точность двух станков: две дисперсии. Вписываем исправленные: D·n/(n−1).
+• «Согласуется ли с нормальным (или другим) законом», есть эмпирические и теоретические частоты: χ².
+σ известна, если сказано «известно σ генеральной». Если S посчитано по выборке, σ неизвестна.
+Если в задаче на T дано исправленное s, впишите s·√((n−1)/n).
+
+<b>Вкладка 3. Регрессия</b>
+Как узнать: ДВА признака x и y. Слова «зависимость», «корреляция», «уравнение регрессии», «прогноз».
+Куда: x из левого столбца в «строки», y из верхней строки в «столбцы», числа внутри таблицы в «частоты» (без mx и my). Прочерк это 0. x₀ берём из условия.
+</details>
+<nav><button data-t="a" class="on">1. Ряд</button><button data-t="b">2. Гипотезы</button><button data-t="c">3. Регрессия</button></nav>
+
+<section id="a">
+<p>Значения (или интервалы вида 10-20) и их частоты, по порядку возрастания.</p>
+<label>Значения x<input id="x" value="2 4 6"></label>
+<label>Частоты n<input id="f" value="3 5 2"></label>
+<button class="go" id="g1">Решить</button><div class="sol" id="o1" hidden></div>
+</section>
+
+<section id="b" hidden>
+<label>Что проверяем?<select id="k">
+<option value="z1">Среднее = m₀, σ известна</option>
+<option value="t1" selected>Среднее = m₀, σ неизвестна</option>
+<option value="z2">Два средних, σ известны</option>
+<option value="t2">Два средних, σ неизвестны</option>
+<option value="F">Две дисперсии равны</option>
+<option value="chi">Закон распределения (χ²)</option></select></label>
+<div id="fields"></div>
+<label>Критическое значение из таблицы<input id="cr" inputmode="decimal"></label>
+<p class="n" id="hint"></p>
+<button class="go" id="g2">Решить</button><div class="sol" id="o2" hidden></div>
+</section>
+
+<section id="c" hidden>
+<p>Пары (x, y): числа на одинаковых местах образуют пару.</p>
+<label>x<input id="rx" value="1 2 3 4 5"></label>
+<label>y<input id="ry" value="2 4 5 4 5"></label>
+<button class="go" id="g3">Решить</button><div class="sol" id="o3" hidden></div>
+<p class="n">Если иксов два (x₁, x₂), берите с листа систему с μ и β.</p>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),R=v=>String(+v.toFixed(4)).replace('.',','),num=s=>Number(s.trim().replace(',','.'));
+const list=i=>$(i).value.trim().split(/[\s;]+/).map(num),sum=a=>a.reduce((s,v)=>s+v,0);
+const show=(i,t)=>{$(i).hidden=false;$(i).textContent=t};
+const bad=a=>a.some(v=>!isFinite(v));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(q=>q.classList.toggle('on',q===b));['a','b','c'].forEach(s=>$(s).hidden=s!==b.dataset.t)});
+
+$('g1').onclick=()=>{
+const raw=$('x').value.trim().split(/[\s;]+/),n=list('f');
+const iv=raw.map(s=>{const m=s.match(/^(-?[\d.,]+)[-–](-?[\d.,]+)$/);return m?[num(m[1]),num(m[2])]:null});
+const isI=iv.every(Boolean),x=isI?iv.map(p=>(p[0]+p[1])/2):raw.map(num);
+const N=sum(n);
+if(x.length!==n.length||bad(x)||bad(n)||!(N>1))return show('o1','Проверьте ввод: значений и частот должно быть поровну, только числа.');
+const M=sum(x.map((v,i)=>v*n[i]))/N,M2=sum(x.map((v,i)=>v*v*n[i]))/N,D=M2-M*M,s=Math.sqrt(D),S2=D*N/(N-1);
+let mode,med,i=n.indexOf(Math.max(...n)),acc=0,j=0;
+while(acc+n[j]<N/2)acc+=n[j++];
+if(isI){const h=iv[i][1]-iv[i][0],a=n[i]-(n[i-1]||0),b=n[i]-(n[i+1]||0),eq=iv.every(p=>Math.abs(p[1]-p[0]-h)<1e-9);
+mode=eq&&a+b?`Mo = x₀ + h·(m−m₋₁)/((m−m₋₁)+(m−m₊₁)) = ${R(iv[i][0])} + ${R(h)}·${R(a)}/${R(a+b)} = ${R(iv[i][0]+h*a/(a+b))}`:'Мода: формула здесь не подходит (интервалы разной ширины или нет одного пика)';
+const hm=iv[j][1]-iv[j][0];
+med=`Me = x₀ + h·(n/2 − S)/m = ${R(iv[j][0])} + ${R(hm)}·(${R(N/2)} − ${R(acc)})/${R(n[j])} = ${R(iv[j][0]+hm*(N/2-acc)/n[j])}`;
+}else{const same=n.filter(v=>v===n[i]).length;
+mode=same>1?'Мода: несколько значений с наибольшей частотой ('+x.filter((v,q)=>n[q]===n[i]).map(R).join('; ')+')':'Mo = '+R(x[i])+' (наибольшая частота)';
+med='Me = '+R(acc+n[j]===N/2&&j+1<x.length?(x[j]+x[j+1])/2:x[j])+' (середина ряда)'}
+show('o1',(isI?'Берём середины интервалов: '+x.map(R).join('; ')+'\n':'')+
+`n = Σnᵢ = ${R(N)}
+x̄ = Σxᵢnᵢ / n = ${R(M*N)} / ${R(N)} = ${R(M)}
+Средний квадрат = Σxᵢ²nᵢ / n = ${R(M2)}
+D = ${R(M2)} − ${R(M)}² = ${R(D)}
+σ = √D = ${R(s)}
+S² = D·n/(n−1) = ${R(S2)}
+S = √S² = ${R(Math.sqrt(S2))}
+${M?`V = σ/x̄·100% = ${R(s/M*100)}% — выборка ${Math.abs(s/M)<=.33?'однородна':'неоднородна'}`:'V не считается: x̄ = 0'}
+${mode}
+${med}`)};
+
+const F={z1:[['x̄',52],['m₀',50],['σ',5],['n',25]],t1:[['x̄',52],['m₀',50],['S (не исправленное, √D)',5],['n',26]],
+z2:[['x̄',52],['ȳ',50],['σx',5],['σy',4],['n',30],['m',40]],t2:[['x̄',52],['ȳ',50],['Sx (√D)',5],['Sy (√D)',4],['n',12],['m',15]],
+F:[['Исправленная дисперсия x',10],['Исправленная дисперсия y',5],['n',12],['m',15]],
+chi:[['Наблюдаемые частоты mᵢ','8 22 40 20 10'],['Теоретические частоты mᵢ′','10 20 40 20 10'],['r (сколько параметров оценили)',2]]};
+function form(){const k=$('k').value;$('fields').innerHTML=F[k].map((a,i)=>`<label>${a[0]}<input id="p${i}" value="${a[1]}"></label>`).join('');
+$('cr').value='';$('o2').hidden=true;
+$('hint').textContent={z:'Таблица Лапласа. Для α = 0,05 и H₁ «не равно» это 1,96.',t:'Таблица Стьюдента: нужны α и число степеней свободы k (оно появится в решении).',F:'Таблица Фишера. Степени свободы появятся в решении.',c:'Таблица χ². Число степеней свободы появится в решении.'}[k[0]];
+if(k==='z1'||k==='z2')$('cr').value='1,96'}
+$('k').onchange=form;form();
+
+$('g2').onclick=()=>{
+const k=$('k').value,v=F[k].map((a,i)=>num($('p'+i).value));let val,t,h,df='',name=k==='chi'?'χ²':k==='F'?'F':k[0].toUpperCase();
+if(k==='chi'){const m=list('p0'),e=list('p1'),nu=m.length-v[2]-1;
+if(m.length!==e.length||bad(m)||bad(e)||e.some(q=>q<=0)||!(nu>0))return show('o2','Проверьте ввод: списки одной длины, mᵢ′ больше нуля, k − r − 1 больше нуля.');
+const p=m.map((q,i)=>(q-e[i])**2/e[i]);val=sum(p);h='H₀: выборка соответствует предполагаемому закону';t=`χ² = Σ(mᵢ−mᵢ′)²/mᵢ′ = ${p.map(R).join(' + ')} = ${R(val)}`;df=`ν = k − r − 1 = ${nu}`}
+else{if(bad(v))return show('o2','Заполните все поля числами.');const[a,b,c,d,e,f]=v;
+if(k==='z1'||k==='t1'){const q=k==='z1'?d:d-1;val=(a-b)/(c/Math.sqrt(q));h='H₀: a = m₀; H₁: a ≠ m₀';t=`${name} = (${R(a)} − ${R(b)}) / (${R(c)}/√${R(q)}) = ${R(val)}`;if(k==='t1')df=`k = n − 1 = ${d-1}`}
+if(k==='z2'){val=(a-b)/Math.sqrt(c*c/e+d*d/f);h='H₀: средние равны';t=`Z = (${R(a)} − ${R(b)}) / √(${R(c)}²/${e} + ${R(d)}²/${f}) = ${R(val)}`}
+if(k==='t2'){val=(a-b)/Math.sqrt((e*c*c+f*d*d)/(e+f-2)*(1/e+1/f));h='H₀: средние равны';t=`T = (${R(a)} − ${R(b)}) / √((${e}·${R(c)}² + ${f}·${R(d)}²)/(${e}+${f}−2) · (1/${e} + 1/${f})) = ${R(val)}`;df=`k = n + m − 2 = ${e+f-2}`}
+if(k==='F'){const big=a>=b;val=big?a/b:b/a;h='H₀: дисперсии равны';t=`F = большая/меньшая = ${R(Math.max(a,b))}/${R(Math.min(a,b))} = ${R(val)}`;df=`ν₁ = ${(big?c:d)-1}, ν₂ = ${(big?d:c)-1}`}}
+if(!isFinite(val))return show('o2','Получается деление на ноль, проверьте числа.');
+const cr=num($('cr').value),has=$('cr').value.trim()&&isFinite(cr),rej=Math.abs(val)>cr;
+show('o2',`${h}\n${t}\n${df}\n`+(has?`|${name}| = ${R(Math.abs(val))} ${rej?'>':'≤'} ${R(cr)}\nВывод: H₀ ${rej?'отвергаем':'не отвергаем'}.`:'Теперь найдите критическое значение в таблице, впишите выше и нажмите «Решить» ещё раз.'))};
+
+$('g3').onclick=()=>{
+const x=list('rx'),y=list('ry'),n=x.length;
+if(n!==y.length||n<3||bad(x)||bad(y))return show('o3','Нужно хотя бы 3 пары, x и y поровну.');
+const m=a=>sum(a)/n,X=m(x),Y=m(y),XY=m(x.map((v,i)=>v*y[i])),Dx=m(x.map(v=>v*v))-X*X,Dy=m(y.map(v=>v*v))-Y*Y;
+if(!(Dx>1e-12&&Dy>1e-12))return show('o3','Все x или все y одинаковы, регрессию построить нельзя.');
+const p=(XY-X*Y)/Dx,b=Y-p*X,r=(XY-X*Y)/Math.sqrt(Dx*Dy),r2=Math.min(r*r,1),T=r*Math.sqrt(n-2)/Math.sqrt(1-r2),a=Math.abs(r);
+show('o3',`x̄ = ${R(X)}, ȳ = ${R(Y)}, среднее xy = ${R(XY)}
+Sx² = ${R(Dx)}, Sy² = ${R(Dy)}
+ρ = (среднее xy − x̄·ȳ)/Sx² = ${R(p)}
+b = ȳ − ρ·x̄ = ${R(b)}
+Уравнение: y = ${R(p)}·x ${b<0?'−':'+'} ${R(Math.abs(b))}
+r = (среднее xy − x̄·ȳ)/(Sx·Sy) = ${R(r)}
+Связь ${r>0?'прямая':'обратная'}, ${a<.3?'слабая':a<.7?'средняя':'сильная'}
+R² = r² = ${R(r2)} (${R(r2*100)}% разброса y объясняется x)
+${r2<1-1e-12?`Значимость r: T = r√(n−2)/√(1−r²) = ${R(T)}, ν = ${n-2}
+F = r²(n−2)/(1−r²) = ${R(r2*(n-2)/(1-r2))}, ν₁ = 1, ν₂ = ${n-2}
+Если |T| больше табличного, связь значима.`:'Связь строго линейная.'}`)};
+</script>
+<script>
+$('c').innerHTML=`<p>Корреляционная таблица, как в тетради. Сейчас здесь вариант 10 для примера.</p>
+<label>Значения x (строки)<input id="tx" value="20 22 24 26 28"></label>
+<label>Значения y (столбцы)<input id="ty" value="3 5 7 9 11"></label>
+<label>Частоты: каждая строка таблицы с новой строки, вместо прочерка 0<textarea id="tm" rows="5">5 2 1 0 0\n0 6 4 0 0\n0 0 4 6 2\n0 0 2 10 2\n0 0 0 4 2</textarea></label>
+<label>x₀ для прогноза<input id="t0" value="32"></label>
+<label>F критическое из таблицы<input id="tf" value="4,04"></label>
+<button class="go" id="g4">Решить с пояснениями</button><div class="sol" id="o4" hidden></div>`;
+$('g4').onclick=()=>{
+const x=list('tx'),y=list('ty'),m=$('tm').value.trim().split('\n').map(r=>r.trim().split(/\s+/).map(num));
+if(bad(x)||bad(y)||m.length!==x.length||m.some(r=>r.length!==y.length||bad(r)))return show('o4','Проверьте таблицу: строк столько, сколько x, чисел в строке столько, сколько y.');
+const mx=m.map(sum),my=y.map((_,j)=>sum(m.map(r=>r[j]))),n=sum(mx);
+const avg=(v,w,p=1)=>sum(v.map((q,i)=>q**p*w[i]))/n,line=(v,w,s='')=>v.map((q,i)=>R(q)+s+'·'+w[i]).join(' + ');
+const X=avg(x,mx),Y=avg(y,my),X2=avg(x,mx,2),Y2=avg(y,my,2),Dx=X2-X*X,Dy=Y2-Y*Y;
+const XY=sum(x.map((a,i)=>a*sum(y.map((b,j)=>b*m[i][j]))))/n;
+if(!(n>2&&Dx>1e-12&&Dy>1e-12))return show('o4','Недостаточно разных значений для регрессии.');
+const c=XY-X*Y,r=c/Math.sqrt(Dx*Dy),p=c/Dx,b=Y-p*X,yx=x.map(a=>p*a+b),Q=Dy*n,QR=sum(yx.map((v,i)=>(v-Y)**2*mx[i])),Q0=Q-QR,F=QR*(n-2)/Q0,x0=num($('t0').value),fc=num($('tf').value);
+show('o4',`ШАГ 0. Суммы по строкам и столбцам
+mx показывает, сколько раз встретился каждый x (сумма строки). my то же для y (сумма столбца).
+mx: ${mx.join(', ')}
+my: ${my.join(', ')}
+n = ${n}
+
+ШАГ 1. Средние
+Каждое значение умножаем на то, сколько раз оно встретилось, и делим на n.
+x̄ = (${line(x,mx)})/${n} = ${R(X)}
+ȳ = (${line(y,my)})/${n} = ${R(Y)}
+
+ШАГ 2. Разброс
+Дисперсия = среднее квадратов минус квадрат среднего.
+среднее x² = (${line(x,mx,'²')})/${n} = ${R(X2)}
+Sx² = ${R(X2)} − ${R(X)}² = ${R(Dx)}, Sx = ${R(Math.sqrt(Dx))}
+среднее y² = (${line(y,my,'²')})/${n} = ${R(Y2)}
+Sy² = ${R(Y2)} − ${R(Y)}² = ${R(Dy)}, Sy = ${R(Math.sqrt(Dy))}
+
+ШАГ 3. Среднее xy
+Берём каждую непустую клетку: x · y · частота. Всё складываем и делим на n.
+среднее xy = ${R(XY)}
+
+ШАГ 4. Корреляция
+Показывает, насколько точки близки к прямой (от −1 до 1).
+r = (${R(XY)} − ${R(X)}·${R(Y)})/(Sx·Sy) = ${R(r)}
+r² = ${R(r*r)}: такая доля разброса y объясняется x.
+
+ШАГ 5. Уравнение прямой
+ρ показывает, на сколько меняется y при росте x на 1.
+ρ = (${R(XY)} − ${R(X*Y)})/${R(Dx)} = ${R(p)}
+b = ȳ − ρ·x̄ = ${R(b)}
+y = ${R(p)}x ${b<0?'−':'+'} ${R(Math.abs(b))}
+Для графика: ${x.map((a,i)=>'('+R(a)+'; '+R(yx[i])+')').join(' ')}
+
+ШАГ 6. Прогноз
+Подставляем x₀ в уравнение.
+y(${R(x0)}) = ${R(p*x0+b)}
+
+ШАГ 7. Значимо ли уравнение?
+H₀: незначимо. H₁: значимо.
+Q (весь разброс y) = Sy²·n = ${R(Q)}
+QR (объяснён прямой) = ${yx.map((v,i)=>'('+R(v)+' − '+R(Y)+')²·'+mx[i]).join(' + ')} = ${R(QR)}
+Q₀ (остаток) = Q − QR = ${R(Q0)}
+${Q0>1e-9?`F = QR·(n−2)/Q₀ = ${R(F)}
+Степени свободы: ν₁ = 1, ν₂ = ${n-2}
+${isFinite(fc)&&fc>0?`${R(F)} ${F>fc?'>':'≤'} ${R(fc)}, значит H₀ ${F>fc?'отвергаем: уравнение значимо':'не отвергаем: уравнение незначимо'}.`:'Впишите F критическое.'}`:'Остатка нет: все точки лежат на прямой.'}`)};
+const tip=(id,t)=>$(id).insertAdjacentHTML('afterbegin','<p class="n">'+t+'</p>');
+tip('a','Среднее показывает центр данных, D и σ разброс вокруг него, V разброс в процентах. Мода: самое частое значение, медиана: середина ряда.');
+tip('b','Порядок: 1) H₀ (различий нет) и H₁; 2) считаем критерий по формуле; 3) берём критическое из таблицы; 4) если модуль расчётного больше, H₀ отвергаем.');
+</script></body></html>
